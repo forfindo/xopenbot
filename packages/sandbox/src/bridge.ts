@@ -158,17 +158,26 @@ const releaseTimer = (id: number) => {
 const ero =
   /(母狗|看批|日批|香批|批里|成人|无码|苍井空|b里|嫩b|嫩比|小便|大便|粪|屎|尿|淦|屄|屌|奸|淫|穴|肏|肛|骚|逼|妓|艹|子宫|月经|危险期|安全期|戴套|无套|内射|中出|射在里|射在外|精子|卵子|受精|幼女|嫩幼|粉嫩|日我|日烂|草我|草烂|干我|日死|草死|干死|狂草|狂干|狂插|狂操|日比|草比|搞我|舔我|舔阴|浪女|浪货|浪逼|浪妇|发浪|浪叫|淫荡|淫乱|荡妇|荡女|荡货|操烂|抽插|被干|被草|被操|被日|被上|被艹|被插|被射|射爆|射了|颜射|射脸|按摩棒|肉穴|小穴|阴核|阴户|阴阜|阴蒂|阴囊|阴部|阴道|阴唇|阴茎|肉棒|阳具|龟头|勃起|爱液|蜜液|精液|食精|咽精|吃精|吸精|吞精|喷精|射精|遗精|梦遗|深喉|人兽|兽交|滥交|拳交|乱交|群交|肛交|足交|脚交|口爆|口活|口交|乳交|乳房|乳头|乳沟|巨乳|玉乳|豪乳|暴乳|爆乳|乳爆|乳首|乳罩|奶子|奶罩|摸奶|胸罩|摸胸|胸部|胸推|推油|大保健|黄片|爽片|a片|野战|叫床|露出|露b|漏出|漏b|乱伦|轮奸|轮暴|轮操|强奸|强暴|情色|色情|全裸|裸体|果体|酥痒|捏弄|套弄|体位|骑乘|后入|二穴|三穴|嬲|调教|凌辱|饥渴|好想要|性交|性奴|性虐|性欲|性行为|性爱|做爱|作爱|手淫|撸管|自慰|痴女|鸡8|鸡ba|鸡鸡|鸡巴|鸡吧|鸡儿|肉便器|泄欲|发泄|高潮|潮吹|潮喷|爽死|爽翻|爽爆|你妈|屁眼|后庭|菊花|援交|操死|插死)/gi;
 
-const filter = (msg: string) => {
-  if (typeof msg === 'undefined') {
-    return;
-  } else if (typeof msg !== 'string') {
-    msg = stringify_config(msg);
-  }
-  msg = msg.replace(ero, '⃺');
-  if (!msg.length) {
+const filterAndRevertCode = (msg: unknown) => {
+  if (typeof msg === 'undefined' || !msg) {
     return;
   }
-  return msg;
+  const isString = typeof msg === 'string';
+  let result = !isString ? stringify_config(msg) : msg;
+  result = result.replace(ero, '⃺');
+  if (!result.length) {
+    return;
+  }
+  return isString
+    ? fromCQCode(result)
+    : [
+        {
+          type: 'text',
+          data: {
+            text: result
+          }
+        }
+      ];
 };
 
 const asyncCallback = (
@@ -358,9 +367,8 @@ const onmessage = async (data: DataType) => {
       if (message.substring(0, 1) === '\\' && typeof res === 'undefined') {
         res = '<undefined>';
       }
-      res = filter(res as string);
+      res = filterAndRevertCode(res);
       if (echo && res) {
-        res = fromCQCode(res as string);
         process.send!({
           type: 'exec/result',
           id: data.id,
@@ -676,19 +684,19 @@ const $ = {
   },
   sendPrivateMsg: (uid: string, msg: string) => {
     uid = String(uid);
-    msg = filter(msg) || '';
-    if (!msg) {
+    const message = filterAndRevertCode(msg);
+    if (!message) {
       return;
     }
-    callApi('sendPrivateMessage', [uid, fromCQCode(msg)]).catch(() => {});
+    callApi('sendPrivateMessage', [uid, message]).catch(() => {});
   },
   sendGroupMsg: (gid: string, msg: string) => {
     gid = String(gid);
-    msg = filter(msg) || '';
-    if (!msg) {
+    const message = filterAndRevertCode(msg);
+    if (!message) {
       return;
     }
-    callApi('sendGroupMessage', [gid, fromCQCode(msg)]).catch(() => {});
+    callApi('sendGroupMessage', [gid, message]).catch(() => {});
   },
   deleteMsg: (message_id: string) => {
     message_id = String(message_id);
