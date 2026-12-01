@@ -1,0 +1,14 @@
+packages/sandbox/src/bridge.ts
+  h_7037025082b470 161-162,165-168,171-180,370,687-688,691,695-696,699
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "17d026d5d3bfcf0729eb7153e359bbbcc36e0eac",
+  "prompts": {},
+  "humans": {
+    "h_7037025082b470": {
+      "author": "forfindo <3530766280@qq.com>"
+    }
+  }
+}
